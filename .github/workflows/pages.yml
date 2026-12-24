@@ -11,8 +11,10 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '37 10 * * 1-5'
-    - cron: '37 14 * * 1-5'
+    - cron: '30 0 * * 1-5'   # 台灣 08:30
+    - cron: '30 7 * * 1-5'   # 台灣 15:30
+    - cron: '30 10 * * 1-5'  # 台灣 18:30
+    - cron: '30 14 * * 1-5'  # 台灣 22:30
   push:
     branches: [main]
     paths: ['market.py','build.py','config.json','requirements.txt','restore_occ.py','tests/**','web/**','.github/workflows/pages.yml']
