@@ -1,0 +1,75 @@
+name: Update OI dashboard
+on:
+  workflow_dispatch:
+    inputs:
+      extra_symbols:
+        description: '額外美股代碼（本次有效，以逗號分隔）'
+        type: string
+        default: ''
+      us_only:
+        description: '本次只更新美股'
+        type: boolean
+        default: false
+  schedule:
+    - cron: '37 10 * * 1-5'
+    - cron: '37 14 * * 1-5'
+  push:
+    branches: [main]
+    paths: ['market.py','build.py','config.json','requirements.txt','restore_occ.py','tests/**','web/**','.github/workflows/pages.yml']
+concurrency:
+  group: oi-pages
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    # Only expose licensed data after intentional repository-level opt-in.
+    if: vars.ALLOW_DATA_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - uses: actions/cache/restore@v4
+        with:
+          path: .cache
+          key: oi-v22-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: oi-v22-${{ runner.os }}-
+      - name: Build
+        env:
+          EXTRA_SYMBOLS: ${{ inputs.extra_symbols }}
+          US_ONLY: ${{ inputs.us_only }}
+        run: |
+          args=()
+          if [[ "$US_ONLY" == "true" ]]; then args+=(--us-only); fi
+          python -u build.py "${args[@]}" --extra-symbols "$EXTRA_SYMBOLS"
+      - name: Save rolling OI cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .cache
+          key: oi-v22-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>台美股選擇權籌碼分析</title><link rel="stylesheet" href="style.css">
+<script defer src="plotly.min.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="header-inner"><div><div class="brand">OI / MARKET RESEARCH</div><h1>台美股選擇權籌碼分析</h1><p id="stamp">載入資料中…</p></div><a id="report" class="button" hidden>下載完整報告 ZIP ↓</a></div></header>
+<main>
+<section id="notice" role="status"></section>
+<section class="summary"><div><small>分析標的</small><strong id="total">—</strong></div><div><small>有效 OI 標的</small><strong id="active">—</strong></div><div><small>有 OCC 快照</small><strong id="occ">—</strong></div><div><small>涵蓋區間</small><strong class="period" id="period">—</strong></div></section>
+<div class="workspace"><aside>
+<label for="search">搜尋代碼或名稱</label><input id="search" type="search" placeholder="LSCC、SPX、台股…" autocomplete="off">
+<nav id="tabs" aria-label="市場"><button data-cat="全部" class="selected">全部</button><button data-cat="台股">台股</button><button data-cat="美股">美股</button><button data-cat="OCC 市場">OCC 市場</button><button data-cat="收藏">收藏</button></nav>
+<div id="matches" class="subtle"></div><div id="list"></div>
+</aside><section class="detail">
+<div class="detail-head"><div><p id="category" class="eyebrow"></p><h2 id="title">選擇標的</h2><p id="description"></p></div><button id="favorite" class="secondary" disabled>☆ 收藏</button></div>
+<div class="metrics"><div><small id="value-label">最新主序列</small><strong id="ratio">—</strong><small id="date"></small></div><div><small>有效主序列日期數</small><strong id="days">—</strong></div><div><small>OCC 最新快照 P/C</small><strong id="snapshot">—</strong><small id="capture"></small></div></div>
+<div id="chart" aria-label="互動圖表"></div><p id="chart-status" role="status"></p><div class="actions"><a id="csv" class="secondary" hidden>下載此標的 CSV ↓</a><span>點擊圖例開關曲線，可縮放與選擇日期範圍。</span></div><p id="source" class="source"></p>
+</section></div>
+<footer>資料來源：TAIFEX、TWSE、Half on a Double、OCC、Yahoo Finance。P/C = Put OI ÷ Call OI × 100%；不同來源不拼接，缺值不補零。OCC 快照的推定日期不是官方個別商品結算日。僅供研究，非即時行情。</footer>
+</main></body></html>
