@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
+# V22 ETF 擴充：新增 XLU、CIBR、HACK、BUG；保留 XLV 並強化既有 XLK OCC 快照。
 # V22: 新增 IDGT、ALAB、PANW、NET、CRWD、ZS、OKTA。
 # 延續 V21: XSW、XLE、XLF、XLI、XLP、XLV、XLY、XOP、ARTY。
 # 延續 V20: CRDO、BE、QCOM、DELL、LITE、COHR、GLW、NOK、SNDK、STX、WDC、SKHY、VRT、NBIS、ORCL、CRWV、IREN。
 # 延續 V19: DIA、BRK.B、ANT、AMD、SPCX、MRVL、AVGO、INTC、MU。
 # 延續 V18: TXO 買權 BC/SC 與賣權 BP/SP 使用同一份期交所下載，分開計算未平倉金額。
-"""V22 | Colab 單 Cell：台股七組＋美股七十二組 P/C OI，含六十三組 OCC 個別標的。
-US_ONLY=False：台股7＋美股72＝79張預設圖；True：只執行美股72張。
-原六組、自選股及 TSM、EWT、XSD、VIX、VIXW、QQQ、VOO、LSCC、NVDA、GOOG、MSFT、META、TSLA、AMZN、AAPL、IWM、BAI、MAGS、DISK、DRAM、LAZR、LYTE、DIA、BRK.B、ANT、AMD、SPCX、MRVL、AVGO、INTC、MU、CRDO、BE、QCOM、DELL、LITE、COHR、GLW、NOK、SNDK、STX、WDC、SKHY、VRT、NBIS、ORCL、CRWV、IREN、XSW、XLE、XLF、XLI、XLP、XLV、XLY、XOP、ARTY、IDGT、ALAB、PANW、NET、CRWD、ZS、OKTA：Half on a Double 歷史；六十三組 OCC Series Search 快照獨立曲線，三張 OCC 市場彙總歷史。VIX 與 VIX+VIXW 分開，不拼接來源。
+"""V22 | Colab 單 Cell：台股七組＋美股七十六組 P/C OI，含六十八組 OCC 個別標的。
+US_ONLY=False：台股7＋美股76＝83張預設圖；True：只執行美股76張。
+原六組、自選股及 TSM、EWT、XSD、VIX、VIXW、QQQ、VOO、LSCC、NVDA、GOOG、MSFT、META、TSLA、AMZN、AAPL、IWM、BAI、MAGS、DISK、DRAM、LAZR、LYTE、DIA、BRK.B、ANT、AMD、SPCX、MRVL、AVGO、INTC、MU、CRDO、BE、QCOM、DELL、LITE、COHR、GLW、NOK、SNDK、STX、WDC、SKHY、VRT、NBIS、ORCL、CRWV、IREN、XSW、XLE、XLF、XLI、XLP、XLV、XLY、XOP、ARTY、IDGT、ALAB、PANW、NET、CRWD、ZS、OKTA、XLU、CIBR、HACK、BUG：Half on a Double 歷史；六十八組 OCC Series Search 快照獨立曲線，三張 OCC 市場彙總歷史。VIX 與 VIX+VIXW 分開，不拼接來源。
 OCC 個別商品沒有已確認歷史下載；市場彙總預設下載近24個月；個股歷史最長三年。快照記錄擷取日及 UTC 時間；股價 Yahoo Finance。
 原台股歷史評論如下，僅為原程式保留的 2026/11/03 文字，非即時報告：
 
@@ -973,14 +974,14 @@ def build_tw_report(report, exported):
 
 
 # =====================================================================
-# V22 | 美股 Put/Call Open Interest 歷史、72 組預設圖與自選股 Widget
+# V22 | 美股 Put/Call Open Interest 歷史、76 組預設圖與自選股 Widget
 # 來源：Half on a Double (https://halfonadouble.com/data)
 # 僅使用 date/close/oi_puts/oi_calls/total_open_interest，非 Cboe 官方數據。
 # SPX & SPXW 僅合併相同交易日的數據；SMH/XLK 為指數代理。
 # 來源若不存在或失效，顯示失敗，不以成交量、假 0 補齊。
 # =====================================================================
 
-US_ONLY = False   # True：只執行美股七十二張圖
+US_ONLY = False   # True：只執行美股七十六張圖
 US_RATIO_COL = 'P/C未平倉比率(%)'
 HALF_BASE = 'https://halfonadouble.com/api/v1/history'
 HALF_SITE = 'https://halfonadouble.com/data'
@@ -1080,6 +1081,25 @@ for _symbol, _label in V22_NEW_SYMBOLS.items():
         roots=(_symbol,), key='occ_'+_symbol.lower(), price=_label+' 價格', ticker=_symbol)
 
 
+# ETF 擴充：XLV 已有 Half + OCC；XLK 已有獨立科技 ETF 歷史圖。
+# 保留 XLK 原圖表名稱及 key，補上 OCC 快照，避免重複圖表或遺失收藏。
+# 新增四檔 ETF，三個來源使用完整原始代碼；缺值不補零、不猜測替代標的。
+ETF_EXTENSION = {
+    'XLU': 'XLU（公用事業 ETF）',
+    'CIBR': 'CIBR（資安 ETF）',
+    'HACK': 'HACK（資安 ETF）',
+    'BUG': 'BUG（資安 ETF）',
+}
+for _symbol, _name in ETF_EXTENSION.items():
+    OCC_META[_name] = dict(
+        roots=(_symbol,), key='occ_'+_symbol.lower(), price=_symbol+' ETF 價格', ticker=_symbol)
+
+for _name, _cfg in US_META.items():
+    if _cfg['roots'] == ('XLK',):
+        OCC_META[_name] = dict(_cfg, ticker='XLK')
+        break
+
+
 # 同一證券的資料商命名差異：依序查詢，僅採一個有效歷史序列，不合併。
 HALF_SYMBOL_ALIASES = {'BRKB': ('BRKB', 'BRK.B', 'BRK-B')}
 OCC_QUERY_ALIASES = {'BRKB': ('BRKB', 'BRK.B', 'BRK B', 'BRK/B', 'BRK-B')}
@@ -1104,6 +1124,8 @@ US_META.update(OCC_META)
 for _cfg in OCC_META.values():
     if _cfg['kind']=='snapshot':
         _cfg.update(hybrid=True, note='Half on a Double 歷史與 OCC 標準根代碼快照分開顯示；OCC 圖點採推定前一美股交易日（未經 OCC 個別商品日期確認），保留原擷取日期與 UTC；無法推定時僅畫在擷取日。')
+        if _cfg['roots']==('XLK',):
+            _cfg['note'] += ' XLK 是科技 ETF 本身的選擇權，不是科技指數選擇權。'
         if _cfg['roots']==('SKHY',):
             _cfg['note'] += ' SKHY 按指定代碼原樣查詢，未自動替換為其他證券。'
         if _cfg['roots']==('BRKB',):
@@ -1501,7 +1523,7 @@ def half_html(path,figs,metas,combined=False):
     <meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title>
     <style>{CSS}</style><script src="plotly.min.js"></script></head><body><main class="page">
     <header class="top"><h1>{esc(title)} <span class="version">V22 歷史未平倉量</span></h1>
-    <p>分析期間 {START:%Y/%m/%d}～{TODAY:%Y/%m/%d}｜六十九組 Half on a Double 歷史；六十三組 OCC 快照獨立顯示；三組 OCC 市場月報表歷史（預設 {OCC_MONTHS} 個月）＋Yahoo Finance；缺值不補 0</p><p>{esc(OCC_EXPLAIN)}</p>{nav}</header>
+    <p>分析期間 {START:%Y/%m/%d}～{TODAY:%Y/%m/%d}｜七十三組 Half on a Double 歷史；六十八組 OCC 快照獨立顯示；三組 OCC 市場月報表歷史（預設 {OCC_MONTHS} 個月）＋Yahoo Finance；缺值不補 0</p><p>{esc(OCC_EXPLAIN)}</p>{nav}</header>
     {cards}</main><script>{JS}</script></body></html>'''
     Path(path).write_text(page,encoding='utf-8')
 
@@ -1539,7 +1561,7 @@ def us_metadata(name, conf, df):
 
 
 def rebuild_us_exports(report, figs, dfs, metas, exported):
-    """固定七十二組與 Widget 自選股共用一份總覽、明細 Excel、驗證 CSV。"""
+    """固定七十六組與 Widget 自選股共用一份總覽、明細 Excel、驗證 CSV。"""
     report = Path(report)
     combined = append_output(exported, report / '美股_全部自選及預設_P_C_OI_總覽_V22.html')
     half_html(combined, figs, metas, True)
@@ -1574,8 +1596,8 @@ def rebuild_us_exports(report, figs, dfs, metas, exported):
 
 def build_us_report(report, exported):
     print('\n' + '=' * 80)
-    print('V22 美股 Put/Call OI｜七十二組預設圖＋可自行輸入股票／ETF 代碼')
-    print('來源：六十九組 Half on a Double 歷史；六十三組 OCC 快照＋三組市場歷史；不同 OI 來源不拼接。')
+    print(f'V22 美股 Put/Call OI｜{len(US_META)} 組圖＋可自行輸入股票／ETF 代碼')
+    print(f'來源：{sum(c.get("provider") != "OCC" or bool(c.get("hybrid")) for c in US_META.values())} 組 Half on a Double 歷史；{sum(c.get("kind") == "snapshot" for c in OCC_META.values())} 組 OCC 快照＋{sum(c.get("kind") == "market" for c in OCC_META.values())} 組市場歷史；不同 OI 來源不拼接。')
     print('P/C OI (%) = Put 未平倉量 ÷ Call 未平倉量 × 100；不是交易量比率，也不是法人 BP/SP。')
     print(OCC_EXPLAIN)
     print(f'OCC 市場月報表：預設 {OCC_MONTHS} 個月；個股歷史：最長 {YEARS} 年。')
@@ -1595,7 +1617,7 @@ def build_us_report(report, exported):
         except Exception as exc:
             failures[root] = str(exc)
             print(f'  ❌ {root} 沒有有效歷史資料：{str(exc)[:150]}')
-    print('\n[OCC] 六十三組 Series Search 最新快照；另下載市場月報表。')
+    print(f'\n[OCC] {sum(c.get("kind") == "snapshot" for c in OCC_META.values())} 組 Series Search 最新快照；另下載市場月報表。')
     try:
         occ_raw = occ_fetch_history()
     except Exception as exc:

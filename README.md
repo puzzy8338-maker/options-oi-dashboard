@@ -1,6 +1,8 @@
 # 台美股選擇權籌碼分析 | V22 GitHub Pages
 
-將原 V22 Colab 單 Cell 改為「Python 批次擷取 → Plotly JSON/CSV/Excel/ZIP → 靜態 GitHub Pages」，免開啟 Colab。保留台股 7 組（外資／投信／自營商 BC/SC、BP/SP 及 TXO P/C）與美股 72 組（6 組原始指標、63 組 Half 歷史 + OCC 獨立快照、3 組 OCC 市場歷史）。選擇權標的代碼、比率與來源口徑沿用 V22；不是成交量比率。
+將原 V22 Colab 單 Cell 改為「Python 批次擷取 → Plotly JSON/CSV/Excel/ZIP → 靜態 GitHub Pages」，免開啟 Colab。保留台股 7 組（外資／投信／自營商 BC/SC、BP/SP 及 TXO P/C）與美股 76 組（5 組純 Half 歷史、68 組 Half 歷史 + OCC 獨立快照、3 組 OCC 市場歷史）。選擇權標的代碼、比率與來源口徑沿用 V22；不是成交量比率。
+
+ETF 擴充：新增 XLU（公用事業）、CIBR、HACK、BUG（資安）；XLV 原已納入，XLK 保留原科技 ETF 圖表並增加 OCC 快照。六檔均使用原始根代碼查詢，無資料時保持缺值。
 
 ## 1. GitHub 部署（第一次）
 
@@ -27,7 +29,7 @@ git push -u origin main
 
 ## 2. 自動更新／自選標的
 
-- 每週一至五台灣時間 18:37、22:37（UTC 10:37、14:37）排程，由 Actions 執行，無須開電腦。這是預設選擇，可編輯 `.github/workflows/pages.yml`；GitHub 排程不保證準點、可能延遲，各來源發布時間不同。不是即時行情。
+- 每週一至五台灣時間 08:30、15:30、18:30、22:30（UTC 00:30、07:30、10:30、14:30）排程，由 Actions 執行，無須開電腦。這是預設選擇，可編輯 `.github/workflows/pages.yml`；GitHub 排程不保證準點、可能延遲，各來源發布時間不同。不是即時行情。
 - 手動更新：Actions → Update OI dashboard → Run workflow。
 - 長期增加自選股：修改 `config.json`。例如：
 
@@ -39,7 +41,7 @@ git push -u origin main
 ```
 
 - 一次性查詢：手動 Run workflow 的 `extra_symbols` 欄位輸入 `BBAI,PLTR,ARM`；完成後會納入本次部署，下一次排程只保留 config 中的設定。
-- 網頁直接搜尋已建置的代碼、切換台股／美股／OCC 市場、收藏（存在瀏覽器 localStorage）、查看圖例及日期區間、下載個別 CSV 或原格式完整報告 ZIP（含離線 HTML、CSV、XLSX、核驗表）。不必一次載入 79 張圖。
+- 網頁直接搜尋已建置的代碼、切換台股／美股／OCC 市場、收藏（存在瀏覽器 localStorage）、查看圖例及日期區間、下載個別 CSV 或原格式完整報告 ZIP（含離線 HTML、CSV、XLSX、核驗表）。不必一次載入 83 張圖。
 - APPL → AAPL；BRK.B／BRK-B → BRKB 沿用別名。原 BAI、SKHY 等未擅自更名。自選代碼限英文字母開頭的字母數字組合（10 字元內）。
 - 只看美股：`config.json` 中設 `"us_only": true`，或手動執行勾選 us_only。選項會替換整個網站資料集。
 
@@ -105,7 +107,7 @@ _site/                       # 建置輸出（不提交）
 ## 6. 本次驗證紀錄（2026-12-24）
 
 - 4 項離線單元測試通過；Python 編譯與 JavaScript 語法檢查通過。
-- 空資料建置：台美共 79 組（ID 唯一）、US-only 72 組，未生成假行情。
+- 空資料建置：台美共 83 組（ID 唯一）、US-only 76 組，未生成假行情。
 - 台股實際來源縮小區間測試：2026-12-17～12-24，6 張法人圖與 1 張 P/C 圖皆有 5 個有效交易日。
 - 美股實際來源縮小標的範圍測試：SPX＋SPXW 677 日（最後資料日 12/23），TSM Half 679 日（12/23）與 1 次 OCC 快照；OCC Total 12 月報表 16 日（截至 12/22）。3 組成功產生 JSON、CSV、Excel、完整報告 ZIP；ZIP CRC 檢查通過。此為測試環境擷取結果，不是已發布網頁。
 - 尚未在 GitHub runner 跑完整 79 組全歷史，也未實際部署至使用者 GitHub；不同 runner 來源連線狀態可能有差異。
