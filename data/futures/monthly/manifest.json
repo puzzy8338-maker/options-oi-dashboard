@@ -407,6 +407,17 @@
       "through": "2026-12-30",
       "valid_dates": 21
     },
+    "TE_2023-12": {
+      "complete": true,
+      "finalized": true,
+      "first_data_date": "2023-12-01",
+      "from": "2023-12-01",
+      "last_data_date": "2023-12-29",
+      "rows": 21,
+      "sha256": "3c80f59e7a9b3f3763b2e306b815656a6490897a8d526de6a54e984da1d64d0f",
+      "through": "2023-12-31",
+      "valid_dates": 21
+    },
     "TE_2024-01": {
       "complete": true,
       "finalized": true,
