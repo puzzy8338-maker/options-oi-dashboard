@@ -9,6 +9,7 @@ import pandas as pd
 from plotly.utils import PlotlyJSONEncoder
 from plotly.offline import get_plotlyjs
 import market as m
+import futures as f
 
 ROOT = Path(__file__).resolve().parent
 
@@ -35,12 +36,16 @@ def dump(path, obj):
 def row(name, key, category, fig, df, meta, dest):
     csv_path = dest / 'data' / (key+'.csv')
     df.to_csv(csv_path, encoding='utf-8-sig', index=False, date_format='%Y-%m-%d')
-    spec = m.plot_payload(fig)
-    layout = spec['layout']
-    layout.update(showlegend=True, height=510, legend=dict(orientation='h', y=1.12), margin=dict(l=72,r=75,t=80,b=58))
-    layout['xaxis'].update(rangeselector={'buttons':[dict(count=3,label='3個月',step='month',stepmode='backward'),dict(count=1,label='1年',step='year',stepmode='backward'),dict(count=3,label='3年',step='year',stepmode='backward'),dict(step='all',label='全部')]})
-    for tr in spec['data']:
-        tr['showlegend']=True
+    if category==f.CATEGORY:
+        # Keep the third axis, rangeslider and independent zero reference lines.
+        spec=fig.to_plotly_json()
+    else:
+        spec = m.plot_payload(fig)
+        layout = spec['layout']
+        layout.update(showlegend=True, height=510, legend=dict(orientation='h', y=1.12), margin=dict(l=72,r=75,t=80,b=58))
+        layout['xaxis'].update(rangeselector={'buttons':[dict(count=3,label='3個月',step='month',stepmode='backward'),dict(count=1,label='1年',step='year',stepmode='backward'),dict(count=3,label='3年',step='year',stepmode='backward'),dict(step='all',label='全部')]})
+        for tr in spec['data']:
+            tr['showlegend']=True
     dump(dest/'data'/(key+'.json'),spec)
     return dict(name=name,key=key,category=category,**meta)
 
@@ -77,6 +82,7 @@ def main():
     lib.write_text(library,encoding='utf-8')
     exported.append(lib)
     entries=[]
+    shared_taiex=None
     if not us_only:
         if args.demo:
             opt=m.empty_txo()
@@ -92,6 +98,7 @@ def main():
             dfs[m.PC_NAME]=pc; figs[m.PC_NAME]=m.build_pc_figure(pc)
         else:
             figs,dfs=m.build_tw_report(reports,exported)
+        shared_taiex=dfs[m.PC_NAME][['日期','加權指數']].copy()
         for idx,(name,fig) in enumerate(figs.items()):
             entries.append(row(name,'tw_'+str(idx),'台股',fig,dfs[name],tw_meta(name,dfs[name]),dest))
     if args.demo:
@@ -109,14 +116,33 @@ def main():
             sources=dfs[name].get('來源',pd.Series(dtype=str)).dropna().unique()
             if len(sources): meta['source']='；'.join(map(str,sources))+'；OCC 快照獨立'
         entries.append(row(name,c['key'],'OCC 市場' if c.get('kind')=='market' else '美股',fig,dfs[name],meta,dest))
+    # Keep the existing Options data quality gate; valid futures alone must
+    # not cause an empty options dashboard to replace the previous deployment.
+    active_options=sum(bool(e['n'] or e.get('occ_n') or e.get('vix_n')) for e in entries)
+    if not args.demo and not active_options:
+        raise RuntimeError('全部選擇權來源無有效 OI；停止部署，保留先前 Pages')
+    if not us_only:
+        start,end=f.dates_for()
+        if args.demo:
+            wide=f.empty_wide(start,end);logs=[]
+        else:
+            try:
+                wide,logs=f.collect(start,end,taiex=shared_taiex)
+            except Exception as exc:
+                # Do not replace an existing functioning futures section with
+                # empty figures after an unexpected programming/schema error.
+                raise RuntimeError('十二類期貨建置異常；保留先前 Pages') from exc
+            f.export_reports(wide,logs,reports,exported)
+        for code in f.ORDER:
+            frame=f.contract_frame(wide,code)
+            entries.append(row(code+'｜'+f.PRODUCTS[code],'futures_'+code.lower(),
+                f.CATEGORY,f.figure(code,frame,start,end),frame,f.meta(code,frame),dest))
     active=sum(bool(e['n'] or e.get('occ_n') or e.get('vix_n')) for e in entries)
-    if not args.demo and not active:
-        raise RuntimeError('全部來源無有效 OI；停止部署，保留先前 Pages')
     if not args.demo:
         m.regenerate_zip(exported,dest/'report.zip')
     # Reports only need to live inside ZIP, not duplicate all files on Pages.
     shutil.rmtree(reports)
-    dump(dest/'manifest.json',dict(version='V22 Pages',generated=datetime.now(timezone.utc).isoformat(),
+    dump(dest/'manifest.json',dict(version='V22 Pages + Futures',generated=datetime.now(timezone.utc).isoformat(),
          start=str(m.START.date()),end=str(m.TODAY.date()),demo=args.demo,entries=entries,
          active=active,report=None if args.demo else 'report.zip'))
     print(f'Pages: {len(entries)} charts, {active} with OI data -> {dest}')
