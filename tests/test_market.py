@@ -5,18 +5,18 @@ import build
 
 class MarketTests(unittest.TestCase):
     def test_counts_and_extra(self):
-        self.assertEqual(len(m.US_META),76)
-        self.assertEqual(sum(bool(c.get('hybrid')) for c in m.US_META.values()),68)
-        self.assertEqual(len({c['key'] for c in m.US_META.values()}),76)
+        self.assertEqual(len(m.US_META),78)
+        self.assertEqual(sum(bool(c.get('hybrid')) for c in m.US_META.values()),70)
+        self.assertEqual(len({c['key'] for c in m.US_META.values()}),78)
         try:
             build.add_symbols('AAPL,APPL,BRK.B,TEST123')
-            self.assertEqual(len(m.US_META),77)
+            self.assertEqual(len(m.US_META),79)
         finally:
             m.US_META.pop('TEST123',None);m.OCC_META.pop('TEST123',None)
         with self.assertRaises(ValueError):build.add_symbols('../../bad')
 
     def test_requested_sector_and_cybersecurity_etfs(self):
-        targets = ('XLV', 'XLK', 'XLU', 'CIBR', 'HACK', 'BUG')
+        targets = ('XLV', 'XLK', 'XLU', 'CIBR', 'HACK', 'BUG', 'XLC', 'XLB')
         for root in targets:
             with self.subTest(root=root):
                 matches = [(name, cfg) for name, cfg in m.US_META.items() if cfg['roots'] == (root,)]
@@ -25,6 +25,10 @@ class MarketTests(unittest.TestCase):
                 self.assertTrue(cfg['hybrid'])
                 self.assertEqual(cfg['ticker'], root)
                 self.assertIs(m.OCC_META[name], cfg)
+                if root in ('XLC', 'XLB'):
+                    self.assertEqual(cfg['key'], 'occ_'+root.lower())
+                    self.assertEqual(cfg['provider'], 'OCC')
+                    self.assertEqual(cfg['kind'], 'snapshot')
                 if root == 'XLK':
                     self.assertEqual(cfg['key'], 'technology')
         before = len(m.US_META)
