@@ -10,6 +10,10 @@ on:
         description: '本次只更新美股'
         type: boolean
         default: false
+      archive_only:
+        description: '只備份期貨歷史月份，不重新發布網站（優先於 us_only）'
+        type: boolean
+        default: false
   schedule:
     - cron: '30 0 * * 1-5'   # 台灣 08:30
     - cron: '30 7 * * 1-5'   # 台灣 15:30
@@ -17,7 +21,7 @@ on:
     - cron: '30 14 * * 1-5'  # 台灣 22:30
   push:
     branches: [main]
-    paths: ['market.py','futures.py','build.py','config.json','requirements.txt','restore_occ.py','tests/**','web/**','.github/workflows/pages.yml']
+    paths: ['market.py','futures.py','futures_archive.py','build.py','config.json','requirements.txt','restore_occ.py','tests/**','web/**','.github/workflows/pages.yml']
 concurrency:
   group: oi-pages
   cancel-in-progress: false
@@ -29,11 +33,13 @@ jobs:
     if: vars.ALLOW_DATA_PUBLISH == 'true'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       pages: read
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -45,7 +51,28 @@ jobs:
           path: .cache
           key: oi-v22-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: oi-v22-${{ runner.os }}-
+      - name: Backup official futures monthly history
+        if: inputs.us_only != true || inputs.archive_only == true
+        run: python -u futures_archive.py
+      - name: Commit validated futures monthly archives
+        if: inputs.us_only != true || inputs.archive_only == true
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- data/futures/monthly
+          if git diff --cached --quiet; then
+            echo "Futures archive unchanged"
+          else
+            git commit -m "Archive official TAIFEX futures monthly history"
+            if ! git push origin HEAD:main; then
+              # Never force-push or erase newer user edits.
+              git fetch origin main
+              git rebase origin/main || { git rebase --abort; exit 1; }
+              git push origin HEAD:main
+            fi
+          fi
       - name: Build
+        if: inputs.archive_only != true
         env:
           EXTRA_SYMBOLS: ${{ inputs.extra_symbols }}
           US_ONLY: ${{ inputs.us_only }}
@@ -60,10 +87,13 @@ jobs:
           path: .cache
           key: oi-v22-${{ runner.os }}-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/configure-pages@v5
+        if: inputs.archive_only != true
       - uses: actions/upload-pages-artifact@v4
+        if: inputs.archive_only != true
         with:
           path: _site
   deploy:
+    if: inputs.archive_only != true
     needs: build
     runs-on: ubuntu-latest
     permissions:

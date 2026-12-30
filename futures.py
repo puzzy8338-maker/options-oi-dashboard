@@ -164,6 +164,8 @@ def parse_price(payload,contract):
     if close:r['price']=r.price.fillna(numbers(df[close]))
     r=r.loc[(r.contract==contract)&r.session.isin(['一般','0','日盤','Regular'])&r.expiry.str.fullmatch(r'\d{6}',na=False)]
     r=r.dropna(subset=['date','price']);r=r.loc[r.price>0]
+    if r.empty:return empty(contract)
+    r['date']=pd.to_datetime(r.date)
     r=r.loc[r.expiry>=r.date.dt.strftime('%Y%m')]
     return r.sort_values(['date','expiry']).drop_duplicates('date')[['date','price']].rename(columns={'price':contract+'_price'})
 
@@ -240,9 +242,12 @@ def cached_month(kind,period,a,b,now,cache,fetch,refresh=False,expected=None):
     current=pd.Period(period)==pd.Timestamp(now.date()).to_period('M')
     covered=prior.get('through','')>=str(b) and prior.get('from','9999')<=str(a)
     age=(now.timestamp()-prior.get('last_attempt',0))
-    # Historical failures retried at most once per day, current source each schedule.
-    # At month rollover a formerly partial last month is refreshed to month end.
-    if not refresh and not current and not old.empty and covered and prior.get('complete',False) and prior.get('finalized',False):
+    # Reuse completed closed months only if any newly available trading calendar agrees.
+    expected_ok=True
+    if expected is not None and not old.empty:
+        dates=old.loc[old.contract.eq('TX') & old[['net_oi','net_trade']].notna().all(axis=1),'date'] if kind=='futures' else old.date
+        expected_ok=set(expected).issubset(set(dates))
+    if not refresh and not current and not old.empty and covered and expected_ok and prior.get('complete',False) and prior.get('finalized',False):
         return old,'cache'
     if not refresh and ((current and age<1800) or (not current and age<20*3600 and prior.get('status') in ('failed','partial'))):
         return old,'cache / retry deferred' if not old.empty else 'retry deferred'
@@ -346,8 +351,11 @@ def wide_data(fut,price_frames,start,end):
 def collect(start,end,taiex=None,cache=CACHE,now=None):
     now=now or datetime.now(TZ)
     cache=Path(cache);fs=[];ps=[];logs=[]
+    # Git is the durable source; Actions cache is only a working copy.
+    from futures_archive import restore_history
+    restore_history(cache)
     # Newest month first, so rate limiting cannot starve today's refresh.
-    spans=list(months(start,end))
+    spans=list(months(start.replace(day=1),end))
     if taiex is not None and len(taiex):
         shared=taiex.rename(columns={'日期':'date','加權指數':'taiex'})[['date','taiex']].dropna()
         ps.append(shared)
