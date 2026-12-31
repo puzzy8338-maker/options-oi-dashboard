@@ -2082,7 +2082,7 @@
     "futures_2026-12": {
       "complete": true,
       "contract_valid_dates": {
-        "ETF": 21,
+        "ETF": 22,
         "G2F": 22,
         "M1F": 22,
         "MTX": 22,
@@ -2099,8 +2099,8 @@
       "first_data_date": "2026-12-01",
       "from": "2026-12-01",
       "last_data_date": "2026-12-31",
-      "rows": 263,
-      "sha256": "2377f7958082531873eb455e60229bc0bc8199f70b7d152beb56eed7512980d7",
+      "rows": 264,
+      "sha256": "b16b420fc9bd3cdc51c50d900488d44124fcb94a8f47c38fe6b2ae28578831ad",
       "through": "2026-12-31",
       "valid_dates": 22
     }
