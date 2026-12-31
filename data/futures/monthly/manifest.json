@@ -401,11 +401,11 @@
       "finalized": false,
       "first_data_date": "2026-12-01",
       "from": "2026-12-01",
-      "last_data_date": "2026-12-30",
-      "rows": 21,
-      "sha256": "82f10c0ae1e8848f8eca400b96e1e96a1c367fddbb36221851a4afabde555ccc",
-      "through": "2026-12-30",
-      "valid_dates": 21
+      "last_data_date": "2026-12-31",
+      "rows": 22,
+      "sha256": "04c99f8094315ee6c8a9496bfb55efdd03c42bbab9813e9da6ca7e2ce1fb586d",
+      "through": "2026-12-31",
+      "valid_dates": 22
     },
     "TE_2023-12": {
       "complete": true,
@@ -808,11 +808,11 @@
       "finalized": false,
       "first_data_date": "2026-12-01",
       "from": "2026-12-01",
-      "last_data_date": "2026-12-30",
-      "rows": 21,
-      "sha256": "ac075a4b125db092ae81c342d344f0b9ea158f172b1210f53eef165d4d54cbf1",
-      "through": "2026-12-30",
-      "valid_dates": 21
+      "last_data_date": "2026-12-31",
+      "rows": 22,
+      "sha256": "2ef43eb370a12eb91f7c7dabd911343318fffd536cf37c6d98d30e1e23896bf6",
+      "through": "2026-12-31",
+      "valid_dates": 22
     },
     "TF_2023-12": {
       "complete": true,
@@ -1215,11 +1215,11 @@
       "finalized": false,
       "first_data_date": "2026-12-01",
       "from": "2026-12-01",
-      "last_data_date": "2026-12-30",
-      "rows": 21,
-      "sha256": "608c7188b0680b932406a1b908a4a31c064587672486e9f93e2d1747cdecd4e4",
-      "through": "2026-12-30",
-      "valid_dates": 21
+      "last_data_date": "2026-12-31",
+      "rows": 22,
+      "sha256": "94ccc95786ee439863aea059d427d0ac8fa5bd13c1e8d07ff0cd8422ba758ccb",
+      "through": "2026-12-31",
+      "valid_dates": 22
     },
     "futures_2024-01": {
       "complete": true,
@@ -2083,26 +2083,26 @@
       "complete": true,
       "contract_valid_dates": {
         "ETF": 21,
-        "G2F": 21,
-        "M1F": 21,
-        "MTX": 21,
-        "SOF": 21,
-        "STF": 21,
-        "SXF": 21,
-        "TE": 21,
-        "TF": 21,
-        "TMF": 21,
-        "TX": 21,
-        "UNF": 21
+        "G2F": 22,
+        "M1F": 22,
+        "MTX": 22,
+        "SOF": 22,
+        "STF": 22,
+        "SXF": 22,
+        "TE": 22,
+        "TF": 22,
+        "TMF": 22,
+        "TX": 22,
+        "UNF": 22
       },
       "finalized": false,
       "first_data_date": "2026-12-01",
       "from": "2026-12-01",
-      "last_data_date": "2026-12-30",
-      "rows": 252,
-      "sha256": "b9ab459c18edb435eeb3a4d0c1f072368bf07d0e5d914d949e70034186b88d33",
-      "through": "2026-12-30",
-      "valid_dates": 21
+      "last_data_date": "2026-12-31",
+      "rows": 263,
+      "sha256": "2377f7958082531873eb455e60229bc0bc8199f70b7d152beb56eed7512980d7",
+      "through": "2026-12-31",
+      "valid_dates": 22
     }
   },
   "source": {
