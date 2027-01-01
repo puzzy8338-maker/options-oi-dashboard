@@ -397,7 +397,7 @@
       "valid_dates": 21
     },
     "SOF_2026-12": {
-      "complete": true,
+      "complete": false,
       "finalized": false,
       "first_data_date": "2026-12-01",
       "from": "2026-12-01",
@@ -804,7 +804,7 @@
       "valid_dates": 21
     },
     "TE_2026-12": {
-      "complete": true,
+      "complete": false,
       "finalized": false,
       "first_data_date": "2026-12-01",
       "from": "2026-12-01",
@@ -1211,7 +1211,7 @@
       "valid_dates": 21
     },
     "TF_2026-12": {
-      "complete": true,
+      "complete": false,
       "finalized": false,
       "first_data_date": "2026-12-01",
       "from": "2026-12-01",
@@ -2080,7 +2080,7 @@
       "valid_dates": 21
     },
     "futures_2026-12": {
-      "complete": true,
+      "complete": false,
       "contract_valid_dates": {
         "ETF": 22,
         "G2F": 22,
